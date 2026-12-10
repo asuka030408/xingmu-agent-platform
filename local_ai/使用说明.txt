@@ -1,0 +1,8 @@
+微调模型运行说明见项目 docs/local-model.md。
+先下载Release中的LoRA适配器，再加载Qwen/Qwen2.5-1.5B-Instruct基座。
+WSL命令：bash local_ai/start_cli.sh
+本地模式使用真实微调适配器，不调用DeepSeek；程序校验参数并展示工具返回的事实。
+默认适配器目录：models/xingmu-qwen2.5-1.5b-lora-v2。
+可用参数：--adapter、--base-model、--offline、--tool-python、--question。
+默认日志：local_ai/logs；/clear清除上下文，/exit退出。
+网页仍使用DeepSeek加固定结果展示；本地模型入口是独立的命令行。

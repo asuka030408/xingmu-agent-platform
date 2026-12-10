@@ -1,0 +1,102 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_delivery_plan",
+      "description": "核算待确认项目能否同时交付，返回设备分配、跨仓调拨、替代设备和外租缺口。只读，不会预订。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "日期，格式 YYYY-MM-DD；不提供则使用演示项目日期"
+          },
+          "city": {
+            "type": "string",
+            "description": "城市，例如上海或杭州；不提供则查询全部城市"
+          },
+          "project_code": {
+            "type": "string",
+            "description": "具体项目编号，例如 XM-2026-001"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_inventory",
+      "description": "查询指定日期的设备型号、仓库和可用数量，已扣除正式预订与维修。只读。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "日期，格式 YYYY-MM-DD；不提供则使用演示项目日期"
+          },
+          "city": {
+            "type": "string",
+            "description": "城市，例如上海或杭州；不提供则查询全部城市"
+          },
+          "model_code": {
+            "type": "string",
+            "description": "设备型号编号，例如 LED-P3"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_maintenance",
+      "description": "查询指定日期处于维修时间段的逐台设备及原因。只读。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "日期，格式 YYYY-MM-DD；不提供则使用演示项目日期"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_projects",
+      "description": "查询项目名称、编号、城市、状态、活动时间和设备需求数量。只读。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "日期，格式 YYYY-MM-DD；不提供则使用演示项目日期"
+          },
+          "city": {
+            "type": "string",
+            "description": "城市，例如上海或杭州；不提供则查询全部城市"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_overview",
+      "description": "查询演示日期、仓库数、逐台设备数、待确认项目数和维修设备数。只读。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  }
+]

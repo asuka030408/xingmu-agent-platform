@@ -28,8 +28,10 @@ def health():
 
 @read_routes.get("/api/agent-status")
 def agent_status():
+    import os
     return jsonify({"provider": "DeepSeek", "model": deepseek.MODEL,
-                    "configured": deepseek.configured(), "mode": "model_tool_calls"})
+                    "configured": deepseek.configured(), "mode": "model_tool_calls",
+                    "fixed_answers_enabled": os.getenv('XM_TEMPLATE_ANSWERS', '1') == '1'})
 
 
 @read_routes.get("/api/quality")
@@ -82,5 +84,6 @@ def ask():
     with log_file.open("a", encoding="utf-8") as output:
         output.write(json.dumps({"time": datetime.now().isoformat(), "question": question,
                                  "intent": result["intent"], "tools_used": result["tools_used"],
-                                 "model": result["model"]}, ensure_ascii=False) + "\n")
+                                 "model": result["model"], "answer_mode": result.get('answer_mode', 'model'),
+                                 "model_calls": result.get('model_calls'), "usage": result.get('usage')}, ensure_ascii=False) + "\n")
     return jsonify(ready(result))

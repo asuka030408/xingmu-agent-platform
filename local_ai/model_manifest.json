@@ -1,0 +1,16 @@
+{
+  "adapter_name": "xingmu-qwen2.5-1.5b-lora-v2",
+  "release_tag": "v0.2.0",
+  "download_url": "https://github.com/asuka030408/xingmu-agent-platform/releases/download/v0.2.0/xingmu-qwen2.5-1.5b-lora-v2.zip",
+  "archive_sha256": "d4ea034651a3f77ddd7f9d34b495dd4e7a8e37f8b911a7b1ccfc81607c3ab312",
+  "archive_bytes": 4038133,
+  "files_sha256": {
+    "adapter_config.json": "a3c594f64df7fb874bb2abf46df23d4b4b6597aae1f2b1578e2f178e7f79cafa",
+    "adapter_model.safetensors": "9bc83801ca9ccb9adcca75c211290433e24c10a4f50a06d0cb5ea3e966d9d991",
+    "BASE_MODEL_LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "provenance.json": "b63a0173340024abc2daac22ae4514e1ccf2c1aa9f87b78a0a4db17849ef9316",
+    "README.md": "7a39c0f58237026690b93d2280058e039f9523739f295782c63ee559454fc2da"
+  },
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+}

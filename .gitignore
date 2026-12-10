@@ -13,6 +13,8 @@ logs/
 .env.*
 *.dump
 *.log
+models/
+.venv-model/
 
 # Editor and operating system files
 .vscode/

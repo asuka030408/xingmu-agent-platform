@@ -1,6 +1,6 @@
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from xingmu import agent, booking, quality, security, services
@@ -20,7 +20,10 @@ class XingmuDemoTests(unittest.TestCase):
         self.assertEqual(data["maintenance_assets"], 2)
 
     def test_simultaneous_plan_respects_asset_blocks(self):
-        plan = services.plan_projects(city="上海")
+        # The demo date is fixed; transport lead time must be evaluated before
+        # the event rather than against whichever day the test happens to run.
+        before_event = datetime.combine(services.demo_day() - timedelta(days=1), datetime.min.time())
+        plan = services.plan_projects(city="上海", now=before_event)
         self.assertEqual(len(plan["projects"]), 3)
         self.assertEqual(plan["external_units"], 3)
         used_codes = [assignment["asset_code"] for project in plan["projects"]
@@ -63,7 +66,10 @@ class XingmuDemoTests(unittest.TestCase):
             self.assertIn('"external_units": 3', messages[-1]["content"])
             return ({"content": "上海三个项目同时交付还需外租三件设备。"}, "stop")
 
-        with patch("xingmu.agent.runtime.deepseek.complete", side_effect=model):
+        original_plan = services.plan_projects
+        before_event = datetime.combine(services.demo_day() - timedelta(days=1), datetime.min.time())
+        with patch("xingmu.agent.runtime.deepseek.complete", side_effect=model), \
+             patch("xingmu.agent.tools.services.plan_projects", side_effect=lambda **kwargs: original_plan(**kwargs, now=before_event)):
             reply = agent.ask("下周六上海的三个活动能同时交付吗？")
         self.assertEqual(reply["intent"], "project_plan")
         self.assertEqual(reply["data"]["external_units"], 3)

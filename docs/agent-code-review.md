@@ -8,13 +8,14 @@ flowchart LR
     HTTP --> RT[agent/runtime.py 模型与工具循环]
     RT --> DS[agent/deepseek.py DeepSeek API]
     RT --> T[agent/tools.py 工具白名单与参数校验]
+    RT --> A[agent/answers.py 固定问题与结果核对]
     T --> S[services.py 业务计算]
     S --> DB[db.py 只读连接池]
     DB --> PG[(PostgreSQL)]
     P[agent/prompts.py] --> RT
 ```
 
-模型决定调用哪些工具、传什么参数以及如何组织最终回答。工具注册表限制了它能做的事；库存、时间冲突和成本计算仍由确定性的 Python 业务代码完成。预订写入不在 Agent 工具表中，仍需页面预览和人工确认。
+模型决定调用哪些工具、传什么参数。没有历史的固定查询若完整匹配问题、首轮只有一个工具且参数/结果校验通过，由 `answers.py` 直接组织答案并省掉第二次 API；其他问题继续由模型生成最终回答。工具注册表限制了它能做的事；库存、时间冲突和成本计算仍由确定性的 Python 业务代码完成。预订写入不在 Agent 工具表中，仍需页面预览和人工确认。
 
 ## 一次提问怎么走
 
@@ -36,6 +37,7 @@ sequenceDiagram
     T->>DB: 只读查询
     DB-->>T: 项目、设备、维修和预订数据
     T-->>A: 核算结果
+    Note over A,M: 本例是复杂交付问题，仍走完整模型循环；固定查询可在此校验后直接返回
     A->>M: 工具结果
     M-->>A: 根据结果生成中文回答
     A-->>UI: 回答 + 工具名 + 数据来源
@@ -48,6 +50,7 @@ sequenceDiagram
 | 模型 Key 和 HTTP 请求怎样处理？ | `agent/deepseek.py`、`config.py` |
 | 模型能调用哪些工具？ | `agent/tools.py` 的 `TOOL_SPECS` 与 `execute()` |
 | 工具调用如何循环、限制轮次？ | `agent/runtime.py` 的 `ask()` |
+| 哪些固定查询省掉最后一次 API？ | `agent/answers.py` 的 `match_query()` 与 `verified_answer()` |
 | 业务数字从哪里来？ | `services.py` 与 `db.py` |
 | API 怎样返回错误、记录工具调用？ | `routes_read.py` |
 

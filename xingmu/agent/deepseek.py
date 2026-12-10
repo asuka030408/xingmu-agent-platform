@@ -1,6 +1,7 @@
 """Small DeepSeek Chat Completions adapter; no key is stored in source code."""
 
 import json
+from contextvars import ContextVar
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -9,6 +10,16 @@ from .errors import AgentError
 
 API_URL = "https://api.deepseek.com/chat/completions"
 MODEL = "deepseek-flash"
+_usage = ContextVar('deepseek_usage', default=None)
+
+
+def clear_usage() -> None:
+    _usage.set(None)
+
+
+def last_usage() -> dict | None:
+    value = _usage.get()
+    return dict(value) if value is not None else None
 
 
 def configured() -> bool:
@@ -16,6 +27,7 @@ def configured() -> bool:
 
 
 def complete(messages: list[dict], tools: list[dict], tool_choice: str) -> tuple[dict, str | None]:
+    clear_usage()
     key = deepseek_api_key()
     if not key:
         raise AgentError("DeepSeek API Key 未配置，请在本机配置后重试。", 503)
@@ -46,10 +58,15 @@ def complete(messages: list[dict], tools: list[dict], tool_choice: str) -> tuple
     if len(raw) > 2_000_000:
         raise AgentError("DeepSeek 响应过大，已停止处理。")
     try:
-        choice = json.loads(raw)["choices"][0]
+        payload = json.loads(raw)
+        choice = payload["choices"][0]
         message = choice["message"]
         if not isinstance(message, dict):
             raise ValueError("invalid message")
+        usage = payload.get('usage')
+        if isinstance(usage, dict):
+            _usage.set({key: usage[key] for key in ('prompt_tokens', 'completion_tokens', 'total_tokens',
+                'prompt_cache_hit_tokens', 'prompt_cache_miss_tokens') if type(usage.get(key)) is int and usage[key] >= 0})
         return message, choice.get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise AgentError("DeepSeek 响应格式无法识别。") from exc
