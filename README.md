@@ -4,10 +4,10 @@
 
 现在提供两个入口：
 
-- **本地微调模型**：下载 [LoRA v2 权重包](https://github.com/asuka030408/xingmu-agent-platform/releases/download/v0.2.0/xingmu-qwen2.5-1.5b-lora-v2.zip)，按 [本地模型说明](docs/local-model.md) 安装后运行 `run-local-ai.cmd` 或 `bash local_ai/start_cli.sh`。实际加载 Qwen2.5-1.5B + 本次训练的适配器，不调用 DeepSeek，无需重新训练。
+- **本地微调模型**：下载 [LoRA v2 权重包](https://github.com/asuka030408/xingmu-agent-platform/releases/download/v0.2.1/xingmu-qwen2.5-1.5b-lora-v2.zip)，按 [本地模型说明](docs/local-model.md) 安装后运行 `run-local-ai.cmd` 或 `bash local_ai/start_cli.sh`。实际加载 Qwen2.5-1.5B + 本次训练的适配器，不调用 DeepSeek，无需重新训练。
 - **网页省 API 模式**：继续用 `run.cmd`，DeepSeek 选工具，固定查询结果可由程序直接展示；复杂问题保留完整模型流程。
 
-权重通过 GitHub Release 提供，源码仓库包含自动下载及 SHA256 校验工具。基座由用户首次运行时下载，见 [v0.2.0 Release](https://github.com/asuka030408/xingmu-agent-platform/releases/tag/v0.2.0)。本地模型需要 CUDA/BF16 环境，已在 RTX3060 Laptop 6GB + WSL2 验证。
+权重通过 GitHub Release 提供，源码仓库包含自动下载及 SHA256 校验工具。基座由用户首次运行时下载，见 [v0.2.1 Release](https://github.com/asuka030408/xingmu-agent-platform/releases/tag/v0.2.1)。本地模型需要 CUDA/BF16 环境，已在 RTX3060 Laptop 6GB + WSL2 验证。
 
 ## 一分钟试用
 

@@ -1,12 +1,14 @@
 """Portable paths and checksum-verified model distribution; no GPU/network needed."""
 import hashlib
 import json
+import ssl
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
+from urllib.error import URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'local_ai'))
 from download_adapter import install
@@ -78,7 +80,29 @@ class PublishedAdapterTests(unittest.TestCase):
         manifest = json.loads((root / 'local_ai/model_manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['base_model'], BASE_MODEL)
         self.assertEqual(manifest['base_revision'], BASE_REVISION)
-        self.assertIn('/releases/download/v0.2.0/', manifest['download_url'])
+        self.assertIn('/releases/download/v0.2.1/', manifest['download_url'])
+
+    def test_windows_certificate_fallback_keeps_tls_and_checksum_checks(self):
+        with tempfile.TemporaryDirectory(prefix='xingmu-adapter-test-') as folder:
+            root=Path(folder);archive,manifest=self.archive(root)
+            def system_download(command,**kwargs):
+                Path(command[command.index('--output')+1]).write_bytes(archive.read_bytes())
+            with patch('download_adapter.urlopen',side_effect=URLError(ssl.SSLCertVerificationError('missing issuer'))), \
+                 patch('download_adapter.platform.system',return_value='Windows'), \
+                 patch('download_adapter.shutil.which',return_value='curl.exe'), \
+                 patch('download_adapter.subprocess.run',side_effect=system_download) as run:
+                install('https://example.test/adapter.zip',root/'model',manifest)
+            command=run.call_args.args[0]
+            self.assertIn('=https',command);self.assertNotIn('--insecure',command);self.assertNotIn('-k',command)
+
+    def test_unrelated_network_errors_do_not_use_certificate_fallback(self):
+        with tempfile.TemporaryDirectory(prefix='xingmu-adapter-test-') as folder:
+            root=Path(folder);_,manifest=self.archive(root)
+            with patch('download_adapter.urlopen',side_effect=URLError(TimeoutError('timeout'))), \
+                 patch('download_adapter.subprocess.run') as run:
+                with self.assertRaises(URLError):
+                    install('https://example.test/adapter.zip',root/'model',manifest)
+                run.assert_not_called()
 
 
 if __name__ == '__main__':

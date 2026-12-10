@@ -2,10 +2,14 @@
 import argparse
 import hashlib
 import json
+import platform
 from pathlib import Path
 import shutil
+import ssl
+import subprocess
 import tempfile
 from urllib.request import urlopen
+from urllib.error import URLError
 import zipfile
 
 ROOT=Path(__file__).resolve().parent
@@ -30,12 +34,23 @@ def install(url, destination, manifest):
         assert work.parent==destination.parent
         archive_path=work/'adapter.zip'
         print('下载LoRA适配器：'+url,flush=True)
-        with urlopen(url,timeout=120) as response,archive_path.open('wb') as output:
-            size=0
-            while chunk:=response.read(1024*1024):
-                size+=len(chunk)
-                if size>manifest['archive_bytes']:raise RuntimeError('下载内容超出清单长度')
-                output.write(chunk)
+        try:
+            with urlopen(url,timeout=120) as response,archive_path.open('wb') as output:
+                size=0
+                while chunk:=response.read(1024*1024):
+                    size+=len(chunk)
+                    if size>manifest['archive_bytes']:raise RuntimeError('下载内容超出清单长度')
+                    output.write(chunk)
+        except URLError as error:
+            # Portable Windows Python distributions can lack an OpenSSL CA
+            # bundle. Windows curl uses the system certificate store instead;
+            # TLS verification remains enabled and SHA256 is checked below.
+            curl=shutil.which('curl.exe') if platform.system()=='Windows' else None
+            if not curl or not isinstance(error.reason,ssl.SSLCertVerificationError):raise
+            print('当前Python缺少证书链，改用Windows系统证书校验下载。',flush=True)
+            subprocess.run([curl,'--fail','--location','--silent','--show-error','--proto','=https',
+                            '--max-filesize',str(manifest['archive_bytes']),'--output',str(archive_path),
+                            '--url',url],check=True,timeout=120)
         if archive_path.stat().st_size!=manifest['archive_bytes'] or sha(archive_path)!=manifest['archive_sha256']:
             raise RuntimeError('适配器压缩包SHA256或长度不匹配')
         extracted=work/'verified';extracted.mkdir()

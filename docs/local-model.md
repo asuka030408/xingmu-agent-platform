@@ -4,13 +4,13 @@
 
 ## 获取权重
 
-从 [v0.2.0 Release](https://github.com/asuka030408/xingmu-agent-platform/releases/tag/v0.2.0) 下载 `xingmu-qwen2.5-1.5b-lora-v2.zip`，或在仓库根目录运行：
+从 [v0.2.1 Release](https://github.com/asuka030408/xingmu-agent-platform/releases/tag/v0.2.1) 下载 `xingmu-qwen2.5-1.5b-lora-v2.zip`，或在仓库根目录运行：
 
 ```powershell
 python local_ai/download_adapter.py
 ```
 
-下载器仅使用 Python 标准库，校验压缩包及每个文件的 SHA256，安装到 `models/xingmu-qwen2.5-1.5b-lora-v2/`。已有目录内容不同则拒绝覆盖。压缩包约 4 MB；包含适配器权重、配置、训练来源和模型说明。
+下载器使用 Python 标准库，校验压缩包及每个文件的 SHA256，安装到 `models/xingmu-qwen2.5-1.5b-lora-v2/`。已有目录内容不同则拒绝覆盖。Windows便携Python缺少证书链时会改用系统`curl.exe`及系统证书校验，不关闭TLS验证。压缩包约4MB；包含适配器权重、配置、训练来源和模型说明。
 
 这是 LoRA 适配器，需要同时加载原始基座：[Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，固定 revision 为 `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`。默认首次运行会从 Hugging Face 获取并缓存基座，因此仍需下载约 3 GB 的基座文件。Release 不重复分发完整基座。
 

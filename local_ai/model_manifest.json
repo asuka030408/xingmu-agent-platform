@@ -1,7 +1,7 @@
 {
   "adapter_name": "xingmu-qwen2.5-1.5b-lora-v2",
-  "release_tag": "v0.2.0",
-  "download_url": "https://github.com/asuka030408/xingmu-agent-platform/releases/download/v0.2.0/xingmu-qwen2.5-1.5b-lora-v2.zip",
+  "release_tag": "v0.2.1",
+  "download_url": "https://github.com/asuka030408/xingmu-agent-platform/releases/download/v0.2.1/xingmu-qwen2.5-1.5b-lora-v2.zip",
   "archive_sha256": "d4ea034651a3f77ddd7f9d34b495dd4e7a8e37f8b911a7b1ccfc81607c3ab312",
   "archive_bytes": 4038133,
   "files_sha256": {
